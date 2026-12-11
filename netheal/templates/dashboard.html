@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf }}">
+<title>NetHeal · Network automation</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark"></span>NetHeal</div>
+  <div class="engine" id="engine"><span class="pulse"></span><span id="engine-text">connecting…</span></div>
+  <div class="spacer"></div>
+  {% if simulate %}<span class="chip warn" title="No real devices are contacted">SIMULATION</span>{% endif %}
+  <button class="btn" id="btn-check">Check now</button>
+  <span class="muted small">{{ user }}</span>
+  <button class="btn ghost" id="btn-logout">Sign out</button>
+</header>
+
+<main class="wrap">
+  <section class="tiles" id="tiles"></section>
+
+  <section class="grid">
+    <div class="card topo-card">
+      <div class="card-head">
+        <h2>Live topology</h2>
+        <div class="legend">
+          <span><i class="dot up"></i>up</span><span><i class="dot admin_down"></i>admin down</span>
+          <span><i class="dot down"></i>down</span><span><i class="dot unknown"></i>unknown</span>
+        </div>
+        {% if simulate %}<button class="btn small" id="btn-clear-faults">Clear simulated faults</button>{% endif %}
+      </div>
+      <svg id="topo" viewBox="0 0 900 600" role="img" aria-label="Live network topology"></svg>
+      <p class="hint">Drag nodes to rearrange (saved). Click a node for its interfaces.</p>
+    </div>
+    <aside class="card" id="detail"></aside>
+  </section>
+
+  <section class="card">
+    <nav class="tabs" id="tabs" role="tablist">
+      <button data-tab="failures" class="on">Failures</button>
+      <button data-tab="recovery">Recovery</button>
+      <button data-tab="email">Email</button>
+      <button data-tab="interfaces">Devices &amp; interfaces</button>
+      <button data-tab="rules">Rules</button>
+      <button data-tab="automation">Automation</button>
+      <button data-tab="console">SSH console</button>
+      <button data-tab="audit">Audit</button>
+    </nav>
+    <div id="tab-failures" class="tabpane"></div>
+    <div id="tab-recovery" class="tabpane" hidden></div>
+    <div id="tab-email" class="tabpane" hidden></div>
+    <div id="tab-interfaces" class="tabpane" hidden></div>
+    <div id="tab-rules" class="tabpane" hidden></div>
+    <div id="tab-automation" class="tabpane" hidden></div>
+    <div id="tab-console" class="tabpane" hidden></div>
+    <div id="tab-audit" class="tabpane" hidden></div>
+  </section>
+</main>
+
+<script type="application/json" id="action-forms">{{ forms|tojson }}</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

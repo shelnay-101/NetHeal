@@ -1,0 +1,129 @@
+# Lab inventory - matches report Figure 3.2 and Table 3.4.
+# Edit this file to match your GNS3 project, then run:  python manage.py seed --force
+#
+# role: mgmt  -> protected interface: never auto-healed, never changed by automation.
+# auto_recovery: true -> the self-healing engine may run 'no shutdown' on it.
+# pos: [x, y] position in the live topology diagram (drag nodes in the dashboard to change).
+#
+# Assumptions you should check against your GNS3 project: interface names/numbers,
+# PC IPs (192.168.10.10 / 192.168.20.10) and the VPCS console ports.
+
+devices:
+  - hostname: MONITOR
+    type: server
+    platform: local
+    ip: 192.168.99.100
+    monitored: false
+    pos: [450, 55]
+
+  - hostname: MGMT-SW
+    type: switch
+    platform: unmanaged
+    monitored: false
+    pos: [450, 150]
+
+  - hostname: R1
+    type: router
+    platform: cisco_ios
+    ip: 192.168.99.1
+    pos: [220, 270]
+    interfaces:
+      - {name: GigabitEthernet0/0, role: mgmt}
+      - {name: GigabitEthernet0/1, auto_recovery: true}
+      - {name: GigabitEthernet0/2, auto_recovery: true}
+    intended:
+      interfaces:
+        - {name: GigabitEthernet0/1, ip: 10.0.12.1/30, description: to-R2}
+        - {name: GigabitEthernet0/2, ip: 192.168.10.1/24, description: LAN1}
+      ospf:
+        process: 1
+        router_id: 1.1.1.1
+        networks:
+          - {prefix: 10.0.12.0/30, area: 0}
+          - {prefix: 192.168.10.0/24, area: 0}
+
+  - hostname: R2
+    type: router
+    platform: cisco_ios
+    ip: 192.168.99.2
+    pos: [680, 270]
+    interfaces:
+      - {name: GigabitEthernet0/0, role: mgmt}
+      - {name: GigabitEthernet0/1, auto_recovery: true}
+      - {name: GigabitEthernet0/2, auto_recovery: true}
+    intended:
+      interfaces:
+        - {name: GigabitEthernet0/1, ip: 10.0.12.2/30, description: to-R1}
+        - {name: GigabitEthernet0/2, ip: 192.168.20.1/24, description: LAN2}
+      ospf:
+        process: 1
+        router_id: 2.2.2.2
+        networks:
+          - {prefix: 10.0.12.0/30, area: 0}
+          - {prefix: 192.168.20.0/24, area: 0}
+
+  - hostname: SW1
+    type: switch
+    platform: cisco_ios
+    ip: 192.168.99.11
+    pos: [220, 420]
+    interfaces:
+      - {name: GigabitEthernet0/0, role: mgmt}
+      - {name: GigabitEthernet0/1, auto_recovery: true}
+      - {name: GigabitEthernet0/2, auto_recovery: true}
+    intended:
+      vlans:
+        - {id: 10, name: LAN1}
+      ports:
+        - {name: GigabitEthernet0/1, mode: access, vlan: 10}
+        - {name: GigabitEthernet0/2, mode: access, vlan: 10}
+
+  - hostname: SW2
+    type: switch
+    platform: cisco_ios
+    ip: 192.168.99.12
+    pos: [680, 420]
+    interfaces:
+      - {name: GigabitEthernet0/0, role: mgmt}
+      - {name: GigabitEthernet0/1, auto_recovery: true}
+      - {name: GigabitEthernet0/2, auto_recovery: true}
+    intended:
+      vlans:
+        - {id: 20, name: LAN2}
+      ports:
+        - {name: GigabitEthernet0/1, mode: access, vlan: 20}
+        - {name: GigabitEthernet0/2, mode: access, vlan: 20}
+
+  # GNS3 VPCS has no SSH: it is configured over its console (host = GNS3 server, port = console port).
+  # Use platform: linux (SSH) instead if your end hosts are Linux VMs.
+  - hostname: PC1
+    type: host
+    platform: vpcs
+    ip: 192.168.10.10
+    console_host: 127.0.0.1
+    port: 5001
+    pos: [220, 540]
+    intended:
+      host: {ip: 192.168.10.10/24, gateway: 192.168.10.1}
+
+  - hostname: PC2
+    type: host
+    platform: vpcs
+    ip: 192.168.20.10
+    console_host: 127.0.0.1
+    port: 5002
+    pos: [680, 540]
+    intended:
+      host: {ip: 192.168.20.10/24, gateway: 192.168.20.1}
+
+links:
+  - {a: MONITOR, b: MGMT-SW, kind: mgmt}
+  - {a: MGMT-SW, b: R1,  b_if: GigabitEthernet0/0, kind: mgmt}
+  - {a: MGMT-SW, b: R2,  b_if: GigabitEthernet0/0, kind: mgmt}
+  - {a: MGMT-SW, b: SW1, b_if: GigabitEthernet0/0, kind: mgmt}
+  - {a: MGMT-SW, b: SW2, b_if: GigabitEthernet0/0, kind: mgmt}
+  - {a: R1, a_if: GigabitEthernet0/1, b: R2, b_if: GigabitEthernet0/1, kind: data}
+  - {a: R1, a_if: GigabitEthernet0/2, b: SW1, b_if: GigabitEthernet0/1, kind: data}
+  - {a: R2, a_if: GigabitEthernet0/2, b: SW2, b_if: GigabitEthernet0/1, kind: data}
+  - {a: SW1, a_if: GigabitEthernet0/2, b: PC1, kind: data}
+  - {a: SW2, a_if: GigabitEthernet0/2, b: PC2, kind: data}

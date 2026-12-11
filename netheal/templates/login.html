@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetHeal · Admin sign in</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="brand"><span class="brand-mark"></span>NetHeal</div>
+    <p class="muted">Self-healing network automation &amp; monitoring</p>
+    <form method="post" action="{{ url_for('login') }}" autocomplete="on">
+      <label>Username
+        <input name="username" type="text" autocomplete="username" required autofocus maxlength="64">
+      </label>
+      <label>Password
+        <input name="password" type="password" autocomplete="current-password" required>
+      </label>
+      {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+    <p class="muted small">Administrator access only. Sign-ins are recorded in the audit log.</p>
+  </main>
+</body>
+</html>
